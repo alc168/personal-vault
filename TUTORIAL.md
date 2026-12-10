@@ -45,6 +45,14 @@ In a later conversation, try:
 
 The vault doesn't automatically record every conversation. Review what the assistant saves, and ask it to use your vault when you want continuity. The starter includes local keyword and semantic search; if local semantic search is unavailable, it reports that it is using keyword search instead.
 
+## Updates
+
+Setup enables a daily macOS background check for updates to this starter. It runs while you're logged in; if the Mac is off or the network is unavailable, the check can be delayed. It contacts GitHub with the installed starter's commit ID, not your vault notes. If a new version is available, a macOS notification prompts you to ask your assistant what changed. Your assistant can review the comparison and explain the changes before asking whether you want to update. **Updates are never applied automatically.**
+
+To check manually, run `python3 update.py check` or ask your assistant to check for a Personal Vault update. To disable or re-enable daily checks, run `python3 update.py disable` or `python3 update.py enable`. To skip enabling them during setup, add `--no-daily-updates`. Automatic checks require a Git clone of the original public starter; downloaded ZIPs can check the repository manually. If an update cannot be applied cleanly, the updater leaves local changes alone.
+
+If you approve an update, the assistant can run the `update.py apply --expected` command shown by the check with the exact version you reviewed. The updater confirms the approved version still matches, checks for local changes, and performs a fast-forward update without running setup scripts. Restart the assistant afterward. Updated code, including the update checker, may run in future. See [security and untrusted content](SECURITY.md).
+
 ## Privacy and backups
 
 By default, your notes are ordinary files in a folder restricted to your Mac account. Software running under that account and connected assistants may be able to access them. Enable FileVault for disk encryption at rest and arrange an encrypted backup; this starter doesn't configure backups or syncing. Don't store passwords or recovery keys in your notes.

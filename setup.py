@@ -13,7 +13,7 @@ import tempfile
 import time
 
 from personal_vault.encryption import DEFAULT_IMAGE, DEFAULT_MOUNT, require_open
-from personal_vault import semantic
+from personal_vault import semantic, updates
 
 HERE = Path(__file__).resolve().parent
 SERVER = HERE / 'personal_vault' / 'server.py'
@@ -148,6 +148,7 @@ def main():
     parser.add_argument('--image', type=Path, help='Optional encrypted macOS disk image (must already be open)')
     parser.add_argument('--mode', choices=['full', 'light'], default='full', help='Full: semantic and keyword search (default); light: keyword only')
     parser.add_argument('--connect', choices=['codex', 'claude', 'antigravity'], action='append', default=[], help='Register with an installed agent (repeatable)')
+    parser.add_argument('--no-daily-updates', action='store_true', help='Do not install a daily update check')
     opts = parser.parse_args()
     try:
         image = opts.image.expanduser().resolve() if opts.image else None
@@ -161,6 +162,9 @@ def main():
         mode_file.write_text(opts.mode, encoding='utf-8')
         os.chmod(mode_file, 0o600)
         success = all([connect(agent, root, image) for agent in dict.fromkeys(opts.connect)])
+        if not opts.no_daily_updates:
+            _, message = updates.install_schedule()
+            print(message)
     except (OSError, ValueError, subprocess.SubprocessError, semantic.SearchUnavailable) as exc:
         print('Setup stopped:', exc, file=sys.stderr)
         return 1

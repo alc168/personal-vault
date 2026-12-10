@@ -14,7 +14,7 @@ Your assistant should start by asking:
 
 > “Would you like me to look for useful ideas we could save in your vault? We could start with this conversation, something you choose to share, or a specific past conversation or source I can access. What would you like me to look at?”
 
-Choose a topic you care about: a work project, a career idea, a trip, something you're learning, a recipe or a decision. You can also ask the assistant to suggest a topic from **this conversation**. Give permission and choose a source before it searches other conversations, files or connected services. Your assistant can only search sources available to it; it should tell you if it can't access one and offer to work from a summary you provide. You can decline the search and use the fictional example below instead.
+Choose a topic you care about: a work project, a career idea, a trip, something you're learning, a recipe or a decision. You can also ask the assistant to suggest a topic from **this conversation**. Give permission and choose a source before it searches other conversations, files or connected services. Your assistant can only search sources available to it; it should tell you if it can't access one and offer to work from a summary you provide. You can decline the search and choose a real idea or summary to share yourself instead.
 
 The assistant should find a few candidate ideas within the source you chose and explain why they might be useful later. Choose one or more; you don't have to save the whole conversation.
 
@@ -59,10 +59,6 @@ Open another fresh session, preferably in a **different assistant you've connect
 If you only have one connected assistant, a second new session is fine. A different assistant demonstrates that the memory can travel across tools; a fresh session in the same assistant demonstrates continuity across conversations. Don't claim cross-assistant access worked unless you actually test it. If the second assistant can't access the vault, help connect it or finish in the first assistant.
 
 Discuss the answer. If you've learned something new, ask for a short update and review it before saving. The new dated update sits alongside the earlier note.
-
-## Fictional example
-
-If you'd rather not use personal information, try this: “I want to learn five meals I can cook confidently. I tried fried rice, but it came out wet. Next time I'll use cold rice and cook in smaller batches.” Approve a short note. In a fresh session ask, “What should I do differently next time I cook rice?” Then ask, “What do I still need to experiment with?”
 
 ## Make it a habit
 

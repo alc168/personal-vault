@@ -40,6 +40,8 @@ def chunks(text):
 
 def rank(vault, query):
     db_path = vault.root / '.search.sqlite3'
+    if db_path.is_symlink():
+        raise SearchUnavailable('The local search index cannot be a symbolic link.')
     try:
         with closing(sqlite3.connect(str(db_path), timeout=10)) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS chunks (path TEXT, start INTEGER, chunk INTEGER, hash TEXT, model TEXT, text TEXT, vector TEXT, PRIMARY KEY(path, start, chunk))')

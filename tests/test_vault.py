@@ -1,0 +1,111 @@
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import setup
+from personal_vault.server import Vault, VaultError
+
+class VaultTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name) / 'private'
+        setup.initialize(self.root)
+        self.vault = Vault(self.root)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_initialize_is_idempotent_and_preserves_existing_notes(self):
+        note = self.root / 'START-HERE.md'
+        note.write_text('my notes', encoding='utf-8')
+        setup.initialize(self.root)
+        self.assertEqual(note.read_text(encoding='utf-8'), 'my notes')
+        other = Path(self.temp.name) / 'occupied'
+        other.mkdir()
+        (other / 'keep').write_text('important')
+        with self.assertRaises(ValueError):
+            setup.initialize(other)
+        self.assertEqual((other / 'keep').read_text(), 'important')
+
+    def test_append_search_read_and_path_protection(self):
+        self.vault.append('projects/cooking.md', 'Use cold rice and smaller batches.')
+        self.assertIn('projects/cooking.md:', self.vault.search('cold rice'))
+        self.assertIn('Use cold rice', self.vault.read('projects/cooking.md'))
+        for path in ('../outside.md', '/tmp/outside.md', '.hidden.md', 'bad.txt'):
+            with self.assertRaises(VaultError):
+                self.vault.append(path, 'no')
+        outside = Path(self.temp.name) / 'outside'
+        outside.mkdir()
+        (self.root / 'escape').symlink_to(outside, target_is_directory=True)
+        with self.assertRaises(VaultError):
+            self.vault.append('escape/no.md', 'no')
+
+    def test_concurrent_appends_are_preserved(self):
+        def add(i):
+            Vault(self.root).append('projects/shared.md', 'unique-entry-%s' % i)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            list(pool.map(add, range(30)))
+        text = (self.root / 'projects/shared.md').read_text()
+        for i in range(30):
+            self.assertIn('unique-entry-%s\n' % i, text)
+
+    def test_protocol_across_fresh_server_processes(self):
+        def session(messages):
+            result = subprocess.run([sys.executable, str(ROOT / 'personal_vault/server.py'), '--vault', str(self.root)], input=''.join(json.dumps(m) + '\n' for m in messages), text=True, capture_output=True, check=True)
+            self.assertEqual(result.stderr, '')
+            return [json.loads(line) for line in result.stdout.splitlines()]
+        messages = [
+            {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18', 'capabilities': {}, 'clientInfo': {'name': 'test', 'version': '1'}}},
+            {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+            {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
+            {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {'name': 'vault_append', 'arguments': {'path': 'projects/cooking.md', 'content': 'Cold rice works better.'}}},
+        ]
+        responses = session(messages)
+        self.assertEqual(len(responses), 3)
+        self.assertEqual(responses[0]['result']['protocolVersion'], '2025-06-18')
+        self.assertIn('vault_search', [item['name'] for item in responses[1]['result']['tools']])
+        self.assertNotIn('isError', responses[2]['result'])
+        response = session([{'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call', 'params': {'name': 'vault_search', 'arguments': {'query': 'rice'}}}])[0]
+        self.assertIn('Cold rice works better', response['result']['content'][0]['text'])
+
+    def test_rejects_vault_inside_git_repository(self):
+        repo = Path(self.temp.name) / 'repo'
+        repo.mkdir()
+        (repo / '.git').mkdir()
+        with self.assertRaises(ValueError):
+            setup.initialize(repo / 'notes')
+        self.assertFalse((repo / 'notes').exists())
+
+    @mock.patch('setup.shutil.which', return_value='/fake/codex')
+    @mock.patch('setup.subprocess.run')
+    def test_existing_mcp_entry_is_never_replaced(self, run, which):
+        run.return_value.returncode = 0
+        self.assertFalse(setup.connect('codex', self.root))
+        self.assertEqual(run.call_count, 1)
+
+    @mock.patch('setup.shutil.which', return_value='/fake/claude')
+    @mock.patch('setup.subprocess.run')
+    def test_claude_registers_user_scope_and_private_path(self, run, which):
+        run.side_effect = [subprocess.CompletedProcess([], 1), subprocess.CompletedProcess([], 0)]
+        self.assertTrue(setup.connect('claude', self.root))
+        command = run.call_args_list[1].args[0]
+        self.assertIn('--scope', command)
+        self.assertIn('user', command)
+        self.assertEqual(command[-1], str(self.root))
+
+    def test_missing_vault_fails_without_creating_it(self):
+        missing = Path(self.temp.name) / 'missing'
+        result = subprocess.run([sys.executable, str(ROOT / 'personal_vault/server.py'), '--vault', str(missing)], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(missing.exists())
+
+if __name__ == '__main__':
+    unittest.main()

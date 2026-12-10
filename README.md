@@ -24,27 +24,30 @@ Your notes belong to you. You can read and edit them without AI, choose what to 
 
 ## Set it up with your coding assistant
 
-You need a Mac, Claude Code, Codex or Google Antigravity (or another coding assistant that can run local commands), and Python 3.9 or newer. No prior coding experience is assumed. If Python is missing, your assistant can explain how to install it; macOS may prompt you to install its developer tools.
+You need a Mac, Python 3.9+, and Claude Code, Codex or Google Antigravity. The full setup uses [Ollama](https://ollama.com/download/mac) and a local embedding model (about 274 MB). Ollama currently requires macOS Sonoma 14 or later. Allow space for Ollama and the model, and an internet connection for the initial download. Your assistants may have their own requirements.
 
-1. Get this starter onto your Mac by cloning or downloading the repository. Keep the starter folder in a stable location: your assistant will launch its MCP server from there. If you move or delete it, reconnect the server.
-2. Open that folder in your coding assistant. Paste this prompt:
+The **recommended full setup** provides local search by meaning and keywords. If this Mac is short on storage or memory, choose **light setup**: keyword search without Ollama or a model download. Both start with a private notes folder in your own Mac account; you can add a separately encrypted vault later.
 
-> Help me set up my own Personal Vault using this repository. Read SETUP-FOR-AGENTS.md and guide me in plain English. Ask which coding assistants I use, create my vault outside this repository, connect the assistants I choose, and help me try the first walkthrough with a real topic I choose. Explain privacy and backup in a few sentences. Don't change unrelated settings or access someone else's vault.
+1. Open a coding assistant and paste:
 
-3. Follow its prompts. You may need to approve commands, install Python or restart your assistant. Your private notes will be in `~/PersonalVault` by default, **outside this public starter repo**. You can choose another location.
-4. Open a **new** assistant session after connecting. Follow [your first walkthrough](docs/FIRST-WALKTHROUGH.md) to save something useful and find it again.
+   > Clone https://github.com/alc168/personal-vault and help me set up my own Personal Vault. Read SETUP-FOR-AGENTS.md. Explain the full and light options and recommend full. Set it up in my Mac account, connect the assistants I choose, and walk me through a real example.
 
-If your assistant doesn't yet know how to get the repo, give it https://github.com/alc168/personal-vault and ask it to clone the repo to a stable location. Alternatively, download and unzip it yourself and open the folder in your assistant.
+2. In full mode, setup uses existing Ollama if available. If missing, it installs Ollama using Homebrew when available; otherwise it directs you to the official installer. The model downloads once. Setup will not silently switch to light mode if installation fails.
+3. Connect the assistants you choose, start a **new session**, and follow [your first walkthrough](docs/FIRST-WALKTHROUGH.md). Ask each assistant to use `vault_status` to verify its connection.
 
-### Prefer the terminal?
+Your notes and local search index live in `~/PersonalVault` by default, separate from this starter. Keep the starter code in its cloned location because assistants launch its MCP server from there. Each assistant needs its own connection; web-only chat cannot launch this local server.
 
-From this starter folder:
+### Terminal setup
+
+After cloning the repository:
 
 ```sh
 python3 setup.py --connect codex
 ```
 
-Use `--connect claude` for Claude Code or `--connect antigravity` for Google Antigravity; repeat the option to connect more than one. Omit `--connect` to create the vault without changing an assistant's configuration. See [connecting assistants](docs/CONNECT.md) for other MCP clients, custom locations and troubleshooting. Registration does not overwrite an existing server named `personal-vault`.
+Replace `codex` with `claude` or `antigravity`, or repeat `--connect` for each. Add `--mode light` if resources are tight. See [connecting assistants](docs/CONNECT.md) for troubleshooting and custom paths.
+
+Once the vault has been in use for a month, the assistant can suggest an **optional separately encrypted vault**. You decide whether you need it. The upgrade uses a macOS encrypted disk image and can use Keychain through macOS's unlock dialog when available. See [privacy and the optional upgrade](docs/PRIVACY.md).
 
 ## Everyday prompts
 
@@ -57,11 +60,9 @@ It is not automatic recording. Ask to save useful context, check the summary, an
 
 ## Privacy, safety and backups
 
-Your notes are stored as **ordinary Markdown files** in your chosen private folder. This app does not independently encrypt them or create backups. Enable FileVault in macOS for disk encryption, use a strong Mac login and arrange an encrypted backup such as Time Machine. Anyone with access to your unlocked account, and any agent you connect, may be able to read or change the notes. Never store passwords or recovery keys in the vault.
+By default, notes and the search index are ordinary files in a folder restricted to your Mac account. They are accessible to software running under your account and to any connected assistant you authorize. Enable FileVault to encrypt the Mac's disk at rest and arrange an encrypted backup. This starter does not configure backups or syncing. Never save passwords or recovery keys in vault notes.
 
-When an AI assistant reads a note, the text may be sent to its provider, retained in chat history or logs, or included in a backup, depending on that product and your settings. Check its privacy settings and share only what you're comfortable sharing. There is no automatic syncing between computers or family members.
-
-The MCP server runs locally as a process started by your assistant. It offers keyword search, line-numbered reads and dated append-only writes; it has no network service or telemetry. It is not a security boundary against software running as your user. Notes can be stale or mistaken: check important claims and decisions. See [privacy and backup](docs/PRIVACY.md).
+For extra protection when the vault is closed, you can later choose a separate encrypted disk image; see [privacy and the optional upgrade](docs/PRIVACY.md). In full mode, note passages are sent to Ollama on `127.0.0.1` for local embedding; the server does not send them to an embedding cloud service. A connected AI assistant may send notes it reads to its provider or retain them in conversation history. Check its privacy settings. No notes are shared with other family members automatically.
 
 ## What is MCP?
 
@@ -69,4 +70,4 @@ MCP is a standard way for a compatible assistant to use tools. Here, it lets an 
 
 ## Project status
 
-This is an early starter for macOS. Python 3.9+ and local stdio MCP support are required. It is intentionally small, uses Python's standard library, and does not include account sync, encrypted containers, semantic search or automatic version history. Please test with sample information before relying on it for anything important.
+This is an early macOS starter. It provides a private account folder by default, optional encrypted disk images, local semantic search in full mode, keyword fallback, and local stdio MCP. It does not include account sync, automatic backups or version history. Please test with sample information and a verified backup before relying on it for anything important.

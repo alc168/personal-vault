@@ -1,50 +1,25 @@
 # Connect your assistants
 
-The starter runs a local MCP server over standard input/output. The client launches it; you do not need to keep a terminal window open. The starter folder and its Python interpreter must remain at their registered paths. Re-register if they move.
-
-## Codex, Claude Code and Antigravity
-
-From the starter folder, run one or both:
+From the starter folder, choose the clients you want:
 
 ```sh
-python3 setup.py --connect codex
-python3 setup.py --connect claude
-python3 setup.py --connect antigravity
+python3 setup.py --connect codex --connect claude --connect antigravity
 ```
 
-To choose a different vault location, include `--vault "$HOME/Some Folder/MyVault"` each time you connect an assistant. All assistants must point at the same folder to share continuity. `--connect claude` uses user scope so it is available beyond one project. `--connect antigravity` adds an entry to `~/.gemini/config/mcp_config.json`, preserving existing JSON entries; if that file is invalid or already has a `personal-vault` entry it stops without replacing it. The setup does not replace an existing `personal-vault` registration; inspect existing settings with `codex mcp get personal-vault` or `claude mcp get personal-vault`. Use the respective client's documented removal command only when you intend to replace it.
+Omit clients you don't use. Full mode is the default and sets up local semantic search. Use `--mode light` for keyword-only search if resources are tight. To upgrade from light later, run `python3 setup.py --mode full`; existing client connections remain unchanged.
 
-Start a **new session** and ask: “Use the personal-vault MCP server's `vault_status` tool to check my vault.” A setup command reporting success means configuration was written; the tool call in a new session confirms the connection. If another client is also connected, repeat the check there. Depending on the client, MCP tools may require approval or appear in a tool selector.
+Claude Code uses user scope. Antigravity uses `~/.gemini/config/mcp_config.json` and preserves other entries. Setup will not replace an existing `personal-vault` connection; inspect it before deliberately removing or reconfiguring it. Connections are tied to the starter and vault paths. To use a custom personal folder, pass `--vault PATH`; use the same path with every client.
 
-The registration syntax follows the official [Codex MCP documentation](https://developers.openai.com/codex/mcp) and [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp). For Antigravity, use its MCP Servers or Settings > Customizations panel to refresh and inspect the connection; see [Google’s setup guide](https://codelabs.developers.google.com/getting-started-agy-ide). Commands and UI may change.
+Restart each assistant or refresh its MCP connections. Ask it to call `vault_status` in a new session; in full mode, also search and check that the result says local semantic search was used. A configuration being written alone doesn't verify a live connection.
 
-## Other coding agents
+If you choose the optional separate encrypted vault described in PRIVACY.md, open it first, then use `--image "$HOME/PersonalVault.sparsebundle"` when connecting. It defaults to notes at `/Volumes/PersonalVault/notes`. For custom image/mount paths, create/open with `vault.py --image PATH --mount MOUNT` and run `setup.py --image PATH --vault MOUNT/notes`. The server checks the expected encrypted image before each operation and refuses access if it is locked.
 
-A client that supports **local stdio MCP** can launch the same server. Point its MCP configuration to:
-
-- **Command:** the absolute path to your Python 3.9+ executable, as shown by `python3 -c 'import sys; print(sys.executable)'`.
-- **Arguments:** the absolute path to `personal_vault/server.py`, then `--vault`, then the absolute path of your private vault.
-
-For example, a client using an `mcpServers` JSON configuration may accept this shape (replace **all** example paths):
-
-```json
-{
-  "mcpServers": {
-    "personal-vault": {
-      "command": "/absolute/path/to/python3",
-      "args": ["/absolute/path/to/starter/personal_vault/server.py", "--vault", "/absolute/path/to/PersonalVault"]
-    }
-  }
-}
-```
-
-Configuration formats and local MCP support differ. Follow the client's documentation, restart it, and perform the `vault_status` check. A web-only chat cannot directly launch this local process.
+The syntax follows [Codex](https://developers.openai.com/codex/mcp), [Claude Code](https://code.claude.com/docs/en/mcp) and [Google Antigravity](https://codelabs.developers.google.com/getting-started-agy-ide). Other local stdio MCP clients can use an absolute Python executable and arguments `personal_vault/server.py --vault /absolute/path/to/PersonalVault`. For the optional encrypted image also add `--image /absolute/path/to/PersonalVault.sparsebundle` and use the mounted notes path. Web-only chats cannot directly launch this local process.
 
 ## Troubleshooting
 
-- **Python missing or too old:** install Python 3.9+ and repeat setup. On macOS, `python3` may prompt for Apple developer tools.
-- **Tool missing:** start a new session, check the server is enabled and approved in the client, and inspect its MCP configuration.
-- **Server fails:** check that the Python executable, starter folder and private vault paths still exist. Run `python3 setup.py --vault /your/vault/path` to check initialization. This will not overwrite existing notes.
-- **Existing registration:** inspect it first. Setup deliberately does not replace it, so it may point to a different folder or server.
-- **Found nothing:** keyword search matches words, not meanings. Try fewer words, then list notes. The assistant should use `vault_list`, `vault_search`, and `vault_read`.
-- **Not actually connected:** don't mistake a plausible AI response for a tool test. Ask the assistant to call `vault_status` and show the result, then save and retrieve a sample in separate sessions.
+- **Semantic unavailable:** open Ollama and ensure the model was downloaded, then retry setup in full mode. Search clearly reports keyword fallback. If resources are tight, use `--mode light`.
+- **No Homebrew:** install Ollama from its official macOS download page and open it, then retry setup. macOS may ask for permission.
+- **Tool missing:** start a new session, confirm the MCP server is enabled, inspect its configuration, and check that the starter, Python and vault paths still exist.
+- **Existing registration:** setup leaves it unchanged; inspect and deliberately reconfigure it if it points to a different vault.
+- **Optional encrypted image locked:** open it using `python3 vault.py open` yourself in Terminal, then retry. Never type the password into chat. If an image will not close, stop the process using it; don't force-eject during writes.

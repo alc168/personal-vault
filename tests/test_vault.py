@@ -1,4 +1,5 @@
 import concurrent.futures
+import datetime
 import json
 import os
 from pathlib import Path
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import setup
 from personal_vault.server import Vault, VaultError
+from personal_vault import semantic
 
 class VaultTests(unittest.TestCase):
     def setUp(self):
@@ -119,6 +121,60 @@ class VaultTests(unittest.TestCase):
         config.write_text('{bad json')
         self.assertFalse(setup.connect_antigravity(self.root, config))
         self.assertEqual(config.read_text(), '{bad json')
+
+    def test_semantic_search_index_reuse_update_delete_and_fallback(self):
+        (self.root / '.search-mode').write_text('full')
+        self.vault.append('projects/career.md', 'I want flexible hours and a people-focused job.')
+        def embeddings(inputs):
+            return [[1.0, 0.0] for _ in inputs]
+        with mock.patch('personal_vault.semantic.embed', side_effect=embeddings) as mocked:
+            result = self.vault.call('vault_search', {'query': 'career change'})
+            self.assertIn('Semantic matches (local Ollama)', result)
+            self.assertIn('people-focused', result)
+            first_count = mocked.call_count
+            self.vault.call('vault_search', {'query': 'work'})
+            self.assertEqual(mocked.call_count, first_count + 1)
+            (self.root / 'projects/career.md').unlink()
+            self.assertNotIn('people-focused', self.vault.call('vault_search', {'query': 'career'}))
+        self.assertTrue((self.root / '.search.sqlite3').exists())
+        with mock.patch('personal_vault.semantic.embed', side_effect=semantic.SearchUnavailable('offline')):
+            self.assertIn('keyword fallback', self.vault.call('vault_search', {'query': 'vault'}))
+
+    @mock.patch('personal_vault.server.require_open', side_effect=ValueError('Vault is locked'))
+    def test_encrypted_server_fails_closed(self, check):
+        vault = Vault(self.root, '/some/image.sparsebundle')
+        with self.assertRaisesRegex(VaultError, 'locked'):
+            vault.call('vault_append', {'path': 'projects/no.md', 'content': 'no'})
+        self.assertFalse((self.root / 'projects/no.md').exists())
+
+    def test_encrypted_client_registration_includes_image(self):
+        config = Path(self.temp.name) / 'mcp_config.json'
+        image = Path(self.temp.name) / 'vault.sparsebundle'
+        self.assertTrue(setup.connect_antigravity(self.root, config, image))
+        args = json.loads(config.read_text())['mcpServers']['personal-vault']['args']
+        self.assertEqual(args[-2:], ['--image', str(image)])
+
+    def test_security_upgrade_is_suggested_after_a_month_only_for_plain_vault(self):
+        (self.root / '.vault-created').write_text(datetime.date.today().isoformat())
+        self.assertNotIn('encrypted image upgrade', self.vault.call('vault_status', {}))
+        (self.root / '.vault-created').write_text((datetime.date.today() - datetime.timedelta(days=31)).isoformat())
+        self.assertIn('encrypted image upgrade', self.vault.call('vault_status', {}))
+        encrypted = Vault(self.root, '/test/image.sparsebundle')
+        with mock.patch('personal_vault.server.require_open'):
+            self.assertNotIn('encrypted image upgrade', encrypted.call('vault_status', {}))
+
+    @mock.patch('setup.ensure_ollama')
+    def test_full_is_default_and_light_does_not_install_ollama(self, ensure):
+        root = Path(self.temp.name) / 'new-private'
+        with mock.patch.object(sys, 'argv', ['setup.py', '--vault', str(root)]):
+            self.assertEqual(setup.main(), 0)
+        ensure.assert_called_once()
+        self.assertEqual((root / '.search-mode').read_text(), 'full')
+        ensure.reset_mock()
+        with mock.patch.object(sys, 'argv', ['setup.py', '--vault', str(root), '--mode', 'light']):
+            self.assertEqual(setup.main(), 0)
+        ensure.assert_not_called()
+        self.assertEqual((root / '.search-mode').read_text(), 'light')
 
     def test_missing_vault_fails_without_creating_it(self):
         missing = Path(self.temp.name) / 'missing'

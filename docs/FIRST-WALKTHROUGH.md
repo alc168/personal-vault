@@ -1,25 +1,69 @@
-# Your first useful memory
+# Your first vault lesson
 
-Allow about five minutes. Use a real topic you care about, or use the fictional example below. You can always read the resulting Markdown file and edit it yourself.
+This is a guided lesson, not a task you have to finish alone. Your setup assistant should walk through it with you after the vault is connected. You'll choose some useful ideas, save a note you approve, then use a new conversation to explore it. Allow about 10 minutes, or stop and come back whenever you like.
 
-1. **Choose a topic.** A project, a job search, a trip, something you're learning, a recipe, or a decision you're considering all work. You don't have to tell anyone else what you choose.
-2. **Talk it through.** In a new session of a connected assistant, ask it to check the `vault_status` tool. Then discuss your topic, or use a conversation you've just had. If the tool isn't available, see [connecting assistants](CONNECT.md).
-3. **Save only what matters.** Say:
+If setup tells you to start a new session before the vault tools are available, open that session in the starter folder and paste:
 
-   > Please draft a short vault note about this. Include what I'm trying to do, what we decided and why, and any next steps or questions. Show me the draft before saving it.
+> Check my personal vault connection, then guide me through the first lesson in docs/FIRST-WALKTHROUGH.md. Start by asking what useful ideas I'd like to save.
 
-   Change the draft if you want. When you're happy, ask it to save the note. It should use `vault_append` and tell you the file path. Don't put passwords or recovery keys in it.
-4. **Test continuity across sessions or models.** Imagine you have reached your first service’s usage limit, or want to use another free model. Open a fresh session in another connected assistant if you have one; otherwise use a new session in the same assistant. Say:
+The new session may not be able to see the earlier setup conversation. Give it only the context you want to share.
 
-   > Search my vault for my notes about [topic]. Catch me up, cite the notes you used, and suggest the next small step.
+## 1. Find something worth remembering
 
-   Check that it finds the right note and understands it. This is how your earlier work stays useful when you change assistants or come back next month. If it can't find the note, see [connecting assistants](CONNECT.md).
-5. **Come back later.** After the next conversation, say: “Add today's progress and any changes to my vault.” The dated update sits alongside your earlier notes.
+Your assistant should start by asking:
 
-## A fictional example
+> “Would you like me to look for useful ideas we could save in your vault? We could start with this conversation, something you choose to share, or a specific past conversation or source I can access. What would you like me to look at?”
 
-You are learning to cook. You tell your assistant: “I want to learn five meals I can cook confidently. I tried fried rice, but it came out wet. Next time I'll use cold rice and cook in smaller batches.” Save a note after reviewing the draft. In a new session ask: “What did I learn about fried rice, and what should I try next?” The answer should refer to your note and mention cold rice and smaller batches.
+Choose a topic you care about: a work project, a career idea, a trip, something you're learning, a recipe or a decision. You can also ask the assistant to suggest a topic from **this conversation**. Give permission and choose a source before it searches other conversations, files or connected services. Your assistant can only search sources available to it; it should tell you if it can't access one and offer to work from a summary you provide. You can decline the search and use the fictional example below instead.
+
+The assistant should find a few candidate ideas within the source you chose and explain why they might be useful later. Choose one or more; you don't have to save the whole conversation.
+
+## 2. Make your first memory
+
+Ask the assistant to draft a concise note using only what you've chosen. Depending on your topic, it might include:
+
+- What you're trying to do and why it matters.
+- Ideas or decisions you want to remember, including the reasons behind them.
+- What is still uncertain, questions to revisit and a possible next step.
+- Where the information came from and when, if known.
+
+Read the draft. Ask for changes or leave out anything you don't want saved. **Only when you agree** should the assistant save it. It should tell you which note it saved and show you how to read it again. Avoid saving passwords or recovery keys.
+
+## 3. Pick it up in a fresh conversation
+
+Start a **new session** in your connected assistant. This demonstrates that the note survives the original conversation. You can paste:
+
+> Search my personal vault for my notes about [your topic]. Summarise what I wanted, what I decided and what is still open. Tell me which note you used.
+
+Check the answer against what you saved. The assistant should call the vault search and read tools, identify the note, and distinguish what it found from any suggestions it makes. If it can't find the note, ask it to check the vault connection; see [connecting assistants](CONNECT.md).
+
+In full mode, try asking about the same idea using **different words**. The answer should state whether local semantic search was used; if it reports keyword fallback, it can try other words, but it shouldn't claim the semantic test passed.
+
+## 4. Ask a better question
+
+In that fresh session, go beyond a summary. Pick one question that fits your topic:
+
+- “Why did I favour this option? What trade-offs did I identify?”
+- “What questions did I leave unanswered, and what should I find out next?”
+- “Compare the ideas in my notes. Where do they agree or differ?”
+- “What assumptions in my plan should I check before acting?”
+
+The assistant should point to the notes it used, say when the vault doesn't contain enough information, and label any new inference or suggestion. A vault note can be outdated or incomplete; ask it to check with you before treating an old idea as a current decision.
+
+## 5. Continue with another session or assistant
+
+Open another fresh session, preferably in a **different assistant you've connected**, and try:
+
+> Search my vault for [topic]. Based on my saved notes, what is the most useful next step? Explain what comes from my notes and what is your suggestion.
+
+If you only have one connected assistant, a second new session is fine. A different assistant demonstrates that the memory can travel across tools; a fresh session in the same assistant demonstrates continuity across conversations. Don't claim cross-assistant access worked unless you actually test it. If the second assistant can't access the vault, help connect it or finish in the first assistant.
+
+Discuss the answer. If you've learned something new, ask for a short update and review it before saving. The new dated update sits alongside the earlier note.
+
+## Fictional example
+
+If you'd rather not use personal information, try this: “I want to learn five meals I can cook confidently. I tried fried rice, but it came out wet. Next time I'll use cold rice and cook in smaller batches.” Approve a short note. In a fresh session ask, “What should I do differently next time I cook rice?” Then ask, “What do I still need to experiment with?”
 
 ## Make it a habit
 
-At the end of a useful session, ask “What is worth saving for next time?” Review the proposed note before agreeing. When you return later, ask the assistant to search your vault first. Save your own preferences if you want, but know that each assistant decides how to use them; they are not guaranteed to be loaded automatically.
+At the end of a useful conversation, ask, “What is worth saving for next time?” Review the proposed note before agreeing. When you return, ask the assistant to search your vault first. You can stop the lesson at any point and resume later; your notes stay available in the vault.

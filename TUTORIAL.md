@@ -19,7 +19,7 @@ The recommended **full** setup includes local search by meaning as well as keywo
    The assistant should clone this repository, read [the guide for setup assistants](SETUP-FOR-AGENTS.md), explain the full and light options, and ask which assistants you want connected.
 2. Choose full or light. In full mode, setup reuses an existing local Ollama installation. If Ollama is missing, it installs it through Homebrew if available; otherwise, install it from the [official macOS download page](https://ollama.com/download/mac), open the app, and retry. Setup downloads the model once and won't silently switch to light mode if something fails. macOS may ask you to approve installation.
 3. After the connections are configured, start a **new session** in each assistant. Ask it to use the `vault_status` tool. A configuration being saved doesn't by itself prove the connection is working.
-4. Try a real example using the [first walkthrough](docs/FIRST-WALKTHROUGH.md). In full mode, search using different words from the ones you saved and check that the response says local semantic search was used. Try retrieving the note in a different connected assistant or a fresh session.
+4. Your assistant should now begin the [guided first lesson](docs/FIRST-WALKTHROUGH.md). It will ask if it may look for useful ideas, agree a source with you, show you a note to approve, and walk you through questioning it in fresh sessions. In full mode, try asking about the same idea in different words; try a second connected assistant if you have one.
 
 Your notes and search index are stored in `~/PersonalVault` by default, outside the public starter repository. Each assistant needs its own connection. A web-only chat cannot directly launch the local server.
 

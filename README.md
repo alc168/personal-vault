@@ -24,7 +24,7 @@ On your Mac, open Claude Code, Codex or Google Antigravity and paste:
 
 > Set up my personal vault using https://github.com/alc168/personal-vault and show me how to use it.
 
-Your assistant will guide you through getting started and help you try it with something that matters to you. For more detail, see the [setup tutorial](TUTORIAL.md).
+Your assistant will guide you through setup, ask if it can help find ideas worth remembering, and show you how to use those notes in new conversations. For more detail, see the [setup tutorial](TUTORIAL.md).
 
 ## Your memory, your choice
 

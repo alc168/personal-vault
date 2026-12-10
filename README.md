@@ -24,7 +24,7 @@ Your notes belong to you. You can read and edit them without AI, choose what to 
 
 ## Set it up with your coding assistant
 
-You need a Mac, a coding assistant that can run local commands, and Python 3.9 or newer. No prior coding experience is assumed. If Python is missing, your assistant can explain how to install it; macOS may prompt you to install its developer tools.
+You need a Mac, Claude Code, Codex or Google Antigravity (or another coding assistant that can run local commands), and Python 3.9 or newer. No prior coding experience is assumed. If Python is missing, your assistant can explain how to install it; macOS may prompt you to install its developer tools.
 
 1. Get this starter onto your Mac by cloning or downloading the repository. Keep the starter folder in a stable location: your assistant will launch its MCP server from there. If you move or delete it, reconnect the server.
 2. Open that folder in your coding assistant. Paste this prompt:
@@ -34,7 +34,7 @@ You need a Mac, a coding assistant that can run local commands, and Python 3.9 o
 3. Follow its prompts. You may need to approve commands, install Python or restart your assistant. Your private notes will be in `~/PersonalVault` by default, **outside this public starter repo**. You can choose another location.
 4. Open a **new** assistant session after connecting. Follow [your first walkthrough](docs/FIRST-WALKTHROUGH.md) to save something useful and find it again.
 
-If your assistant doesn't yet know how to get the repo, give it the public repository URL once the owner has published it and ask it to clone the repo to a stable location. Alternatively, download and unzip it yourself and open the folder in your assistant.
+If your assistant doesn't yet know how to get the repo, give it https://github.com/alc168/personal-vault and ask it to clone the repo to a stable location. Alternatively, download and unzip it yourself and open the folder in your assistant.
 
 ### Prefer the terminal?
 
@@ -44,7 +44,7 @@ From this starter folder:
 python3 setup.py --connect codex
 ```
 
-Use `--connect claude` for Claude Code; repeat the option to connect both. Omit `--connect` to create the vault without changing an assistant's configuration. See [connecting assistants](docs/CONNECT.md) for other MCP clients, custom locations and troubleshooting. Registration does not overwrite an existing server named `personal-vault`.
+Use `--connect claude` for Claude Code or `--connect antigravity` for Google Antigravity; repeat the option to connect more than one. Omit `--connect` to create the vault without changing an assistant's configuration. See [connecting assistants](docs/CONNECT.md) for other MCP clients, custom locations and troubleshooting. Registration does not overwrite an existing server named `personal-vault`.
 
 ## Everyday prompts
 

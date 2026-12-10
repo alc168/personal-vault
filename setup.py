@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Initialize a private vault and optionally register it with coding agents."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 SERVER = HERE / 'personal_vault' / 'server.py'
@@ -34,7 +37,39 @@ def initialize(root):
     print('Vault ready:', root)
     return root
 
+def connect_antigravity(root, config_path=None):
+    config = config_path or Path.home() / '.gemini' / 'config' / 'mcp_config.json'
+    try:
+        existing = json.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
+        if not isinstance(existing, dict) or not isinstance(existing.get('mcpServers', {}), dict):
+            raise ValueError('MCP configuration must be a JSON object with an mcpServers object.')
+        servers = existing.setdefault('mcpServers', {})
+        if 'personal-vault' in servers:
+            print('Antigravity already has a personal-vault entry. Left it unchanged; inspect it before replacing.')
+            return False
+        servers['personal-vault'] = {'command': sys.executable, 'args': [str(SERVER), '--vault', str(root)]}
+        config.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        mode = stat.S_IMODE(config.stat().st_mode) if config.exists() else 0o600
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=config.parent, delete=False) as output:
+                temporary = Path(output.name)
+                json.dump(existing, output, indent=2, ensure_ascii=False)
+                output.write('\n')
+            os.chmod(temporary, mode)
+            os.replace(temporary, config)
+        finally:
+            if temporary is not None and temporary.exists():
+                temporary.unlink()
+    except (OSError, ValueError) as error:
+        print('Could not update Antigravity configuration; nothing was replaced: %s' % error, file=sys.stderr)
+        return False
+    print('Registered with Antigravity. Refresh MCP servers or restart, then check vault_status in a NEW session.')
+    return True
+
 def connect(agent, root):
+    if agent == 'antigravity':
+        return connect_antigravity(root)
     command = shutil.which(agent)
     if not command:
         print('%s was not found. Install it first or see docs/CONNECT.md.' % agent, file=sys.stderr)
@@ -58,7 +93,7 @@ def connect(agent, root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--vault', type=Path, default=DEFAULT, help='Private folder, outside this starter repo')
-    parser.add_argument('--connect', choices=['codex', 'claude'], action='append', default=[], help='Register with an installed agent (repeatable)')
+    parser.add_argument('--connect', choices=['codex', 'claude', 'antigravity'], action='append', default=[], help='Register with an installed agent (repeatable)')
     opts = parser.parse_args()
     try:
         root = initialize(opts.vault)

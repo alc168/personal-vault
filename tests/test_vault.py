@@ -101,6 +101,25 @@ class VaultTests(unittest.TestCase):
         self.assertIn('user', command)
         self.assertEqual(command[-1], str(self.root))
 
+    def test_antigravity_preserves_other_servers_and_existing_entry(self):
+        config = Path(self.temp.name) / 'config' / 'mcp_config.json'
+        config.parent.mkdir()
+        config.write_text(json.dumps({'mcpServers': {'other': {'command': 'other'}}, 'setting': True}))
+        self.assertTrue(setup.connect_antigravity(self.root, config))
+        result = json.loads(config.read_text())
+        self.assertEqual(result['mcpServers']['other'], {'command': 'other'})
+        self.assertEqual(result['mcpServers']['personal-vault']['args'][-1], str(self.root))
+        self.assertTrue(result['setting'])
+        before = config.read_text()
+        self.assertFalse(setup.connect_antigravity(self.root, config))
+        self.assertEqual(config.read_text(), before)
+
+    def test_antigravity_invalid_config_is_untouched(self):
+        config = Path(self.temp.name) / 'mcp_config.json'
+        config.write_text('{bad json')
+        self.assertFalse(setup.connect_antigravity(self.root, config))
+        self.assertEqual(config.read_text(), '{bad json')
+
     def test_missing_vault_fails_without_creating_it(self):
         missing = Path(self.temp.name) / 'missing'
         result = subprocess.run([sys.executable, str(ROOT / 'personal_vault/server.py'), '--vault', str(missing)], capture_output=True, text=True)
